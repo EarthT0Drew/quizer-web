@@ -8,7 +8,7 @@ import (
 	_ "github.com/lib/pq"
 )
 
-func OpenConnection(dbName string) *sql.DB {
+func openConnection(dbName string) *sql.DB {
 	var host string = "database"
 	var user string = os.Getenv("POSTGRES_USER")
 	var password string = os.Getenv("POSTGRES_PASSWORD")
@@ -24,4 +24,9 @@ func OpenConnection(dbName string) *sql.DB {
 	}
 
 	return db
+}
+
+func OpenDatabaseConnections() {
+	allDatabases.quizDatabase = openConnection("Quizzes")
+	allDatabases.userDatabase = openConnection("Users")
 }

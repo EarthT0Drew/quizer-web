@@ -7,6 +7,13 @@ import (
 	"time"
 )
 
+type manySqlDB struct {
+	quizDatabase *sql.DB
+	userDatabase *sql.DB
+}
+
+var allDatabases manySqlDB
+
 func insert(database *sql.DB, table string, columns []string, values []any) (int, error) {
 
 	var now string = time.Now().UTC().Format("2006-01-02 15:04:05")
