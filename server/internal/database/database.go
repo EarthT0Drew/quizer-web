@@ -41,14 +41,14 @@ func insert(database *sql.DB, table string, columns []string, values []any) (int
 	return id, err
 }
 
-func update(database *sql.DB, table string, id int, columns []string, values []any) (bool, error) {
+func update(database *sql.DB, table string, id int, columns []string, values []any) error {
 	var now string = time.Now().UTC().Format("2006-01-02 15:04:05")
 	columns = append(columns, "updated_at")
 	values = append(values, now)
 
 	var err error = checkColumnsAndValues(columns, values)
 	if err != nil {
-		return false, err
+		return err
 	}
 
 	var setString string = ""
@@ -68,12 +68,7 @@ func update(database *sql.DB, table string, id int, columns []string, values []a
 
 	_, err = database.Exec(query, append(values, id)...)
 
-	var success bool = false
-	if err == nil {
-		success = true
-	}
-
-	return success, err
+	return err
 }
 
 func checkColumnsAndValues(columns []string, values []any) error {
