@@ -1,15 +1,12 @@
 package database
 
-func CreateQuiz(
-	name string,
-	description string,
-	author int) (int, error) {
+func CreateQuiz(quiz QuizCreator) (int, error) {
 
 	return insert(
 		allDatabases.quizDatabase,
 		"quizzes",
 		[]string{"name", "description", "author"},
-		[]any{name, description, author},
+		[]any{quiz.Name, quiz.Description, quiz.Author},
 	)
 	// TODO Add error handling here? Or let the downstream function handle it?
 }
@@ -45,19 +42,12 @@ func EditQuiz(
 	)
 }
 
-func CreateQuestion(
-	quizID int,
-	position int,
-	questionType string,
-	prompt string,
-	answer string,
-	author int) (int, error) {
-
+func CreateQuestion(question QuestionCreator) (int, error) {
 	return insert(
 		allDatabases.quizDatabase,
 		"questions",
 		[]string{"quiz_id", "position", "type", "prompt", "answer", "author"},
-		[]any{quizID, position, questionType, prompt, answer, author},
+		[]any{question.QuizID, question.Position, question.Type, question.Prompt, question.Answer, question.Author},
 	)
 }
 
@@ -102,19 +92,12 @@ func EditQuestion(
 	)
 }
 
-func CreateMCQAnswer(
-	quizID int,
-	questionID int,
-	position int,
-	text string,
-	isCorrect bool,
-	author int) (int, error) {
-
+func CreateMCQAnswer(mcqAnswer MCQAnswerCreator) (int, error) {
 	return insert(
 		allDatabases.quizDatabase,
 		"mcq_answers",
 		[]string{"quiz_id", "question_id", "position", "text", "is_correct", "author"},
-		[]any{quizID, questionID, position, text, isCorrect, author},
+		[]any{mcqAnswer.QuizID, mcqAnswer.QuestionID, mcqAnswer.Position, mcqAnswer.Text, mcqAnswer.IsCorrect, mcqAnswer.Author},
 	)
 }
 
