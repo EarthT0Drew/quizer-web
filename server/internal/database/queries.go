@@ -1,89 +1,72 @@
 package database
 
 import (
+	"database/sql"
 	"fmt"
 	"time"
 )
 
-func getQuizByID(id int) (*QuizResponse, error) {
+func GetQuizByID(id int) (*QuizResponse, error) {
 	row := allDatabases.quizDatabase.QueryRow("SELECT * FROM quizzes WHERE id = $1", id)
 	return scanQuizRow(row)
 }
 
-func getQuestionByID(id int) (*QuestionResponse, error) {
+func GetQuestionByID(id int) (*QuestionResponse, error) {
 	row := allDatabases.quizDatabase.QueryRow("SELECT * FROM questions WHERE id = $1", id)
 	return scanQuestionRow(row)
 }
 
-func getMCQAnswerByID(id int) (*MCQAnswerResponse, error) {
+func GetMCQAnswerByID(id int) (*MCQAnswerResponse, error) {
 	row := allDatabases.quizDatabase.QueryRow("SELECT * FROM mcq_answers WHERE id = $1", id)
 	return scanMCQAnswerRow(row)
 }
 
-func searchQuizzesExact(key string, value any) (*[]QuizResponse, error) {
+func SearchQuizzesExact(key string, value any) (*[]QuizResponse, error) {
 	rows, err := allDatabases.quizDatabase.Query(fmt.Sprintf("SELECT * FROM quizzes WHERE %s = $1", key), value)
 	if err != nil { // Handles query errors.
 		return nil, err
 	}
-
-	// Parse the rows and builds a QuizResponse.
-	var quizzes []QuizResponse
-	for rows.Next() {
-		quiz, err := scanQuizRow(rows)
-		if err != nil { // Handles scan errors.
-			return nil, err
-		}
-		quizzes = append(quizzes, *quiz)
-	}
-	if rows.Err() != nil { // Handles rows.Next() errors.
-		return nil, rows.Err()
-	}
-
-	return &quizzes, nil
+	return scanMultipleQuizzes(rows)
 }
 
-func searchQuestionsExact(key string, value any) (*[]QuestionResponse, error) {
+func SearchQuestionsExact(key string, value any) (*[]QuestionResponse, error) {
 	rows, err := allDatabases.quizDatabase.Query(fmt.Sprintf("SELECT * FROM questions WHERE %s = $1", key), value)
 	if err != nil { // Handles query errors.
 		return nil, err
 	}
-
-	// Parse the rows and builds a QuestionResponse.
-	var questions []QuestionResponse
-	for rows.Next() {
-		question, err := scanQuestionRow(rows)
-		if err != nil { // Handles scan errors.
-			return nil, err
-		}
-		questions = append(questions, *question)
-	}
-	if rows.Err() != nil { // Handles rows.Next() errors.
-		return nil, rows.Err()
-	}
-
-	return &questions, nil
+	return scanMultipleQuestions(rows)
 }
 
-func searchMCQAnswersExact(key string, value any) (*[]MCQAnswerResponse, error) {
+func SearchMCQAnswersExact(key string, value any) (*[]MCQAnswerResponse, error) {
 	rows, err := allDatabases.quizDatabase.Query(fmt.Sprintf("SELECT * FROM mcq_answers WHERE %s = $1", key), value)
 	if err != nil { // Handles query errors.
 		return nil, err
 	}
+	return scanMultipleMCQAnswers(rows)
+}
 
-	// Parse the rows and builds a MCQAnswerResponse.
-	var mcqAnswers []MCQAnswerResponse
-	for rows.Next() {
-		mcqAnswer, err := scanMCQAnswerRow(rows)
-		if err != nil { // Handles scan errors.
-			return nil, err
-		}
-		mcqAnswers = append(mcqAnswers, *mcqAnswer)
+func GetAllQuizzes() (*[]QuizResponse, error) {
+	rows, err := allDatabases.quizDatabase.Query("SELECT * FROM quizzes")
+	if err != nil {
+		return nil, err
 	}
-	if rows.Err() != nil { // Handles rows.Next() errors.
-		return nil, rows.Err()
-	}
+	return scanMultipleQuizzes(rows)
+}
 
-	return &mcqAnswers, nil
+func GetAllQuestions() (*[]QuestionResponse, error) {
+	rows, err := allDatabases.quizDatabase.Query("SELECT * FROM questions")
+	if err != nil {
+		return nil, err
+	}
+	return scanMultipleQuestions(rows)
+}
+
+func GetAllMCQAnswers() (*[]MCQAnswerResponse, error) {
+	rows, err := allDatabases.quizDatabase.Query("SELECT * FROM mcq_answers")
+	if err != nil {
+		return nil, err
+	}
+	return scanMultipleMCQAnswers(rows)
 }
 
 // Allows the scan functions to accept both *sql.Row and *sql.Rows types.
@@ -172,4 +155,55 @@ func scanMCQAnswerRow(row rowLike) (*MCQAnswerResponse, error) {
 	mcqAnswerResponse.Author = author
 
 	return &mcqAnswerResponse, nil
+}
+
+func scanMultipleQuizzes(rows *sql.Rows) (*[]QuizResponse, error) {
+	// Parse the rows and builds a QuizResponse array.
+	var quizzes []QuizResponse
+	for rows.Next() {
+		quiz, err := scanQuizRow(rows)
+		if err != nil { // Handles scan errors.
+			return nil, err
+		}
+		quizzes = append(quizzes, *quiz)
+	}
+	if rows.Err() != nil { // Handles rows.Next() errors.
+		return nil, rows.Err()
+	}
+
+	return &quizzes, nil
+}
+
+func scanMultipleQuestions(rows *sql.Rows) (*[]QuestionResponse, error) {
+	// Parse the rows and builds a QuestionResponse array.
+	var questions []QuestionResponse
+	for rows.Next() {
+		question, err := scanQuestionRow(rows)
+		if err != nil { // Handles scan errors.
+			return nil, err
+		}
+		questions = append(questions, *question)
+	}
+	if rows.Err() != nil { // Handles rows.Next() errors.
+		return nil, rows.Err()
+	}
+
+	return &questions, nil
+}
+
+func scanMultipleMCQAnswers(rows *sql.Rows) (*[]MCQAnswerResponse, error) {
+	// Parse the rows and builds a MCQAnswerResponse array.
+	var mcqAnswers []MCQAnswerResponse
+	for rows.Next() {
+		mcqAnswer, err := scanMCQAnswerRow(rows)
+		if err != nil { // Handles scan errors.
+			return nil, err
+		}
+		mcqAnswers = append(mcqAnswers, *mcqAnswer)
+	}
+	if rows.Err() != nil { // Handles rows.Next() errors.
+		return nil, rows.Err()
+	}
+
+	return &mcqAnswers, nil
 }
