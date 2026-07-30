@@ -21,8 +21,17 @@ func GetMCQAnswerByID(id int) (*MCQAnswerResponse, error) {
 	return scanMCQAnswerRow(row)
 }
 
-func SearchQuizzesExact(key string, value any) (*[]QuizResponse, error) {
-	rows, err := allDatabases.quizDatabase.Query(fmt.Sprintf("SELECT * FROM quizzes WHERE %s = $1", key), value)
+func SearchQuizzesExact(keys []string, values []any) (*[]QuizResponse, error) {
+	var query string = "SELECT * FROM quizzes WHERE"
+
+	for index, key := range keys {
+		query = query + fmt.Sprintf(" %s = $%v", key, index+1) // "SELECT * FROM quizzes WHERE key1 = $1 AND key2 = $2 ..."
+		if index < len(keys)-1 {
+			query = query + " AND"
+		}
+	}
+
+	rows, err := allDatabases.quizDatabase.Query(query, values...)
 	if err != nil { // Handles query errors.
 		return nil, err
 	}

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"quizer-web/internal/api"
 	"quizer-web/internal/cli"
 	"quizer-web/internal/database"
 	"strings"
@@ -22,7 +23,9 @@ func main() {
 		cli.Run() // Run the CLI interface
 		return
 	case "false":
-		fmt.Println("CLI mode is off. Nothing will happen.") // TODO: Implement server functionality here
+		// fmt.Println("CLI mode is off. Nothing will happen.") // TODO: Implement server functionality here
+		router := api.SetUpRouter()
+		api.RunAPI(router)
 	default:
 		panic("Invalid value for DO_CLI environment variable. Expected 'true' or 'false', got: " + doCLI)
 	}

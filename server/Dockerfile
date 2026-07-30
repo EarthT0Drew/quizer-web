@@ -13,5 +13,5 @@ FROM alpine:3.23
 # RUN apk add --no-cache ca-certificates # Only needed for HTTPS
 WORKDIR /app
 COPY --from=builder /app/quizer ./
-# EXPOSE 8080 # Uncomment when API is ready
+EXPOSE 8080
 ENTRYPOINT ["/app/quizer"]
