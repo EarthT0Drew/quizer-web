@@ -1,5 +1,5 @@
-# Quizer Live
-A web application to create quizes, then play them live.
+# Quizzer Live
+A web application to create quizzes, then play them live.
 
 > This application is still in very early development. Everything is subject to change.
 
