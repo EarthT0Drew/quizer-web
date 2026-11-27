@@ -1,6 +1,9 @@
 # Standards
 This is the place to standardize elements of this project, such as the database.
 
+## Time
+Time is formatted as `2006-01-02 15:04:05`.
+
 ## Quizzes database
 ### quizzes
 

@@ -9,7 +9,7 @@ COPY ./ ./
 RUN CGO_ENABLED=0 GOOS=linux go build -o /app/quizer ./cmd/server
 
 # Runtime
-FROM alpine:3.23
+FROM alpine:latest
 # RUN apk add --no-cache ca-certificates # Only needed for HTTPS
 WORKDIR /app
 COPY --from=builder /app/quizer ./
